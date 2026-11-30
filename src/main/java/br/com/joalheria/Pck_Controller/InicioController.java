@@ -1,6 +1,6 @@
-
 package br.com.joalheria.Pck_Controller;
 
+import br.com.joalheria.Pck_Persistencia.ContaPersistencia;
 import br.com.joalheria.Pck_Persistencia.EstoquePersistencia;
 import br.com.joalheria.Pck_Persistencia.RelatorioPersistencia;
 import org.springframework.stereotype.Controller;
@@ -14,10 +14,14 @@ public class InicioController {
 
     private final RelatorioPersistencia relatorio;
     private final EstoquePersistencia estoque;
+    private final ContaPersistencia contas;
 
-    public InicioController(RelatorioPersistencia relatorio, EstoquePersistencia estoque) {
+    public InicioController(RelatorioPersistencia relatorio,
+                            EstoquePersistencia estoque,
+                            ContaPersistencia contas) {
         this.relatorio = relatorio;
         this.estoque = estoque;
+        this.contas = contas;
     }
 
     @GetMapping("/")
@@ -63,6 +67,21 @@ public class InicioController {
         // RANKING DOS PRODUTOS MAIS VENDIDOS
         model.addAttribute("maisVendidos",
                 relatorio.produtosMaisVendidos(dataInicio, dataFim));
+
+        // CUSTO E MARGEM DE LUCRO
+        model.addAttribute("margem",
+                relatorio.margemGeral(dataInicio, dataFim));
+
+        // RANKING DOS PRODUTOS MAIS LUCRATIVOS
+        model.addAttribute("maisLucrativos",
+                relatorio.maisLucrativos(dataInicio, dataFim));
+
+        // LUCRO E MARGEM POR CATEGORIA
+        model.addAttribute("lucroCategorias",
+                relatorio.lucroPorCategoria(dataInicio, dataFim));
+
+        // CONTAS A PAGAR: ALERTAS DE ATRASO E VENCIMENTO
+        model.addAttribute("contasResumo", contas.resumo());
 
         // NOVA FUNCIONALIDADE DO PI:
         // ANÁLISE INTELIGENTE DE ESTOQUE

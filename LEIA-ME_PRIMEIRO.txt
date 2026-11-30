@@ -51,7 +51,7 @@ Java 21 + Spring Boot + Thymeleaf + JDBC + MySQL Workbench (MySQL Server)
    Nao execute testes de insercao em banco de producao se nao quiser dados ficticios.
 
 PROBLEMAS COMUNS:
- - Access denied for user 'root' -> conferir senha em config/application-local.properties.
+ - Access denied for user 'root' -> conferir senha em config/application-local.properties. spring.datasource.username=root, spring.datasource.password=COLOQUE_SUA_SENHA_AQUI
  - Unknown database BD_JOALHERIA -> rodar SQL 01 (zero) ou 02 (banco existente).
  - PROCEDURE does not exist -> a instalacao do script no Workbench nao terminou.
  - Port 8080 already in use -> feche outro app ou edite server.port.

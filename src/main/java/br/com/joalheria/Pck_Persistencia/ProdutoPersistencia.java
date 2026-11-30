@@ -42,6 +42,7 @@ public class ProdutoPersistencia {
                    A05_nome nome,
                    A05_descricao descricao,
                    A05_preco preco,
+                   A05_custo custo,
                    A05_tamanho tamanho,
                    A05_peso_gramas peso,
                    A05_ativo ativo,
@@ -80,7 +81,7 @@ public class ProdutoPersistencia {
 
     public void inserirProduto(ProdutoForm p) {
         jdbc.update(
-                "CALL PROC_INS_PRODUTO(?,?,?,?,?,?,?,?,?)",
+                "CALL PROC_INS_PRODUTO(?,?,?,?,?,?,?,?,?,?)",
                 p.sku,
                 p.nome,
                 limpar(p.descricao),
@@ -89,13 +90,14 @@ public class ProdutoPersistencia {
                 p.peso,
                 p.categoria,
                 p.material,
-                p.pedra
+                p.pedra,
+                p.custo
         );
     }
 
     public void atualizarProduto(int id, ProdutoForm p) {
         jdbc.update(
-                "CALL PROC_UPD_PRODUTO(?,?,?,?,?,?,?,?,?,?,?)",
+                "CALL PROC_UPD_PRODUTO(?,?,?,?,?,?,?,?,?,?,?,?)",
                 id,
                 p.sku,
                 p.nome,
@@ -106,7 +108,8 @@ public class ProdutoPersistencia {
                 p.categoria,
                 p.material,
                 p.pedra,
-                p.ativo
+                p.ativo,
+                p.custo
         );
     }
 

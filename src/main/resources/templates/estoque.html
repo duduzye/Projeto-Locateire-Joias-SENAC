@@ -1,23 +1,76 @@
 <!DOCTYPE html><html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Estoque')}"></head><body>
 <div class="app"><aside th:replace="~{fragments/layout :: menu('estoque')}"></aside><main class="content">
- <header th:replace="~{fragments/layout :: topo('Controle de estoque','Registre entradas, saídas e acompanhe cada movimentação.')}"></header>
+ <header th:replace="~{fragments/layout :: topo('Controle de estoque','Registre entradas, saídas e compras aos fornecedores, e acompanhe cada movimentação.')}"></header>
  <div th:replace="~{fragments/layout :: alertas}"></div>
- <section class="panel form-panel"><div class="panel-head"><div><div class="eyebrow">MOVIMENTAÇÃO</div><h2>Nova movimentação</h2></div></div>
-  <form method="post" th:action="@{/estoque/movimentar}" class="form-grid">
-   <label>Produto *<select name="produto" required><option value="">Selecione...</option><option th:each="p:${produtos}" th:value="${p.codigo}" th:text="${p.nome + ' · ' + p.estoque + ' em estoque'}"></option></select></label>
-   <label>Tipo *<select name="tipo" required><option value="ENTRADA">Entrada (+)</option><option value="SAIDA">Saída (−)</option></select></label>
-   <label>Quantidade *<input type="number" name="quantidade" min="1" step="1" required value="1"></label>
-   <label>Observação<input name="observacao" maxlength="255" placeholder="Ex: reposição de fornecedor"></label>
-   <label class="full" id="campoFornecedor">Fornecedor *<select name="fornecedor" required><option value="">Selecione...</option><option th:each="f:${fornecedores}" th:value="${f.codigo}" th:text="${f.nome}"></option></select></label>
-   <div class="full form-actions"><button class="btn btn-primary" type="submit">Registrar movimentação →</button></div>
-  </form></section>
- <section class="panel"><div class="panel-head"><div><div class="eyebrow">AUDITORIA</div><h2>Últimas 100 movimentações</h2></div></div><div class="table-scroll"><table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Fornecedor</th><th>Observação</th><th>Responsável</th></tr></thead><tbody>
- <tr th:each="m:${movimentos}"><td th:text="${#temporals.format(m.data,'dd/MM/yyyy HH:mm')}"></td><td th:text="${m.produto}"></td><td><span class="tag" th:classappend="${m.tipo == 'ENTRADA'} ? 'active' : 'inactive'" th:text="${m.tipo}"></span></td><td th:text="${m.quantidade}"></td><td th:text="${m.fornecedor ?: '—'}"></td><td th:text="${m.observacao ?: '—'}"></td><td th:text="${m.responsavel}"></td></tr>
- <tr th:if="${#lists.isEmpty(movimentos)}"><td colspan="7" class="empty">Sem movimentações até o momento.</td></tr></tbody></table></div></section>
-</main></div>
-<script>
- const tipo=document.querySelector('select[name=tipo]'),campo=document.getElementById('campoFornecedor'),sel=campo.querySelector('select');
- function alternar(){const entrada=tipo.value==='ENTRADA';campo.style.display=entrada?'':'none';sel.disabled=!entrada;sel.required=entrada;}
- tipo.addEventListener('change',alternar);alternar();
-</script>
-</body></html>
+
+ <nav aria-label="Seções do estoque" style="display:flex;gap:8px;margin-bottom:16px;">
+  <a class="btn" th:classappend="${aba == 'movimentacoes'} ? 'btn-primary' : 'btn-outline'" th:href="@{/estoque}">Movimentações</a>
+  <a class="btn" th:classappend="${aba == 'compras'} ? 'btn-primary' : 'btn-outline'" th:href="@{/estoque(aba='compras')}">Compras e entregas</a>
+ </nav>
+
+ <!-- ===================== ABA: MOVIMENTAÇÕES ===================== -->
+ <th:block th:if="${aba == 'movimentacoes'}">
+  <section class="panel form-panel"><div class="panel-head"><div><div class="eyebrow">MOVIMENTAÇÃO</div><h2>Nova movimentação</h2></div></div>
+   <form method="post" th:action="@{/estoque/movimentar}" class="form-grid">
+    <label>Produto *<select name="produto" required><option value="">Selecione...</option><option th:each="p:${produtos}" th:value="${p.codigo}" th:text="${p.nome + ' · ' + p.estoque + ' em estoque'}"></option></select></label>
+    <label>Tipo *<select name="tipo" required><option value="ENTRADA">Entrada (+)</option><option value="SAIDA">Saída (−)</option></select></label>
+    <label>Quantidade *<input type="number" name="quantidade" min="1" step="1" required value="1"></label>
+    <label>Observação<input name="observacao" maxlength="255" placeholder="Ex: reposição de fornecedor"></label>
+    <label class="full" id="campoFornecedor">Fornecedor *<select name="fornecedor" required><option value="">Selecione...</option><option th:each="f:${fornecedores}" th:value="${f.codigo}" th:text="${f.nome}"></option></select></label>
+    <div class="full form-actions"><button class="btn btn-primary" type="submit">Registrar movimentação →</button></div>
+   </form>
+   <p class="hint">Use a entrada avulsa quando não houver pedido registrado. Se a mercadoria veio de uma compra da aba “Compras e entregas”, clique em Receber lá, para o estoque não ser contado duas vezes. A entrada avulsa não altera o custo do produto.</p></section>
+  <section class="panel"><div class="panel-head"><div><div class="eyebrow">AUDITORIA</div><h2>Últimas 100 movimentações</h2></div></div><div class="table-scroll"><table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Fornecedor</th><th>Observação</th><th>Responsável</th></tr></thead><tbody>
+  <tr th:each="m:${movimentos}"><td th:text="${#temporals.format(m.data,'dd/MM/yyyy HH:mm')}"></td><td th:text="${m.produto}"></td><td><span class="tag" th:classappend="${m.tipo == 'ENTRADA'} ? 'active' : 'inactive'" th:text="${m.tipo}"></span></td><td th:text="${m.quantidade}"></td><td th:text="${m.fornecedor ?: '—'}"></td><td th:text="${m.observacao ?: '—'}"></td><td th:text="${m.responsavel}"></td></tr>
+  <tr th:if="${#lists.isEmpty(movimentos)}"><td colspan="7" class="empty">Sem movimentações até o momento.</td></tr></tbody></table></div></section>
+  <script>
+   const tipo=document.querySelector('select[name=tipo]'),campo=document.getElementById('campoFornecedor'),sel=campo.querySelector('select');
+   function alternar(){const entrada=tipo.value==='ENTRADA';campo.style.display=entrada?'':'none';sel.disabled=!entrada;sel.required=entrada;}
+   tipo.addEventListener('change',alternar);alternar();
+  </script>
+ </th:block>
+
+ <!-- ===================== ABA: COMPRAS E ENTREGAS ===================== -->
+ <th:block th:if="${aba == 'compras'}">
+  <section class="panel form-panel"><div class="panel-head"><div><div class="eyebrow">PEDIDO AO FORNECEDOR</div><h2>Nova compra</h2></div></div>
+   <form th:action="@{/estoque/compras/salvar}" th:object="${compraForm}" method="post" class="form-grid">
+    <label>Fornecedor *<select th:field="*{fornecedor}" required><option value="">Selecione...</option><option th:each="f:${fornecedores}" th:value="${f.codigo}" th:text="${f.nome}"></option></select><small class="field-error" th:if="${#fields.hasErrors('fornecedor')}" th:errors="*{fornecedor}"></small></label>
+    <label>Produto *<select th:field="*{produto}" required><option value="">Selecione...</option><option th:each="p:${produtos}" th:value="${p.codigo}" th:text="${p.nome + ' · ' + p.sku}"></option></select><small class="field-error" th:if="${#fields.hasErrors('produto')}" th:errors="*{produto}"></small></label>
+    <label>Quantidade *<input th:field="*{quantidade}" type="number" min="1" step="1" required><small class="field-error" th:if="${#fields.hasErrors('quantidade')}" th:errors="*{quantidade}"></small></label>
+    <label>Valor unitário (R$) *<input th:field="*{valorUnitario}" type="number" min="0.01" step="0.01" required><small class="field-error" th:if="${#fields.hasErrors('valorUnitario')}" th:errors="*{valorUnitario}"></small></label>
+    <label>Data do pedido *<input th:field="*{dataPedido}" type="date" required><small class="field-error" th:if="${#fields.hasErrors('dataPedido')}" th:errors="*{dataPedido}"></small></label>
+    <label>Prazo de entrega *<input th:field="*{prazoEntrega}" type="date" required><small class="field-error" th:if="${#fields.hasErrors('prazoEntrega')}" th:errors="*{prazoEntrega}"></small><small class="field-error" th:if="${#fields.hasErrors('prazoValido')}" th:errors="*{prazoValido}"></small></label>
+    <label>Vencimento do pagamento *<input th:field="*{vencimento}" type="date" required><small class="field-error" th:if="${#fields.hasErrors('vencimento')}" th:errors="*{vencimento}"></small><small class="field-error" th:if="${#fields.hasErrors('vencimentoValido')}" th:errors="*{vencimentoValido}"></small></label>
+    <label>Observação<input th:field="*{observacao}" maxlength="255" placeholder="Ex: pedido por e-mail, lote de ouro 18k"><small class="field-error" th:if="${#fields.hasErrors('observacao')}" th:errors="*{observacao}"></small></label>
+    <div class="full form-actions"><button class="btn btn-primary" type="submit">Registrar compra →</button></div>
+   </form>
+   <p class="hint">Ao registrar, a compra gera uma conta a pagar (quantidade × valor unitário) na tela Financeiro. Ao clicar em Receber, o estoque sobe e o custo do produto passa a ser o valor unitário desta compra.</p></section>
+
+  <section class="panel"><div class="panel-head"><div><div class="eyebrow">ABASTECIMENTO</div><h2>Histórico de compras</h2></div></div>
+   <div class="toolbar"><form method="get" th:action="@{/estoque}"><input type="hidden" name="aba" value="compras"><select name="fornecedor" aria-label="Filtrar por fornecedor" onchange="this.form.submit()"><option value="">Todos os fornecedores</option><option th:each="f:${fornecedoresFiltro}" th:value="${f.A11_codigo}" th:text="${f.A11_nome}" th:selected="${filtro != null and f.A11_codigo == filtro}"></option></select></form></div>
+   <div class="table-scroll"><table><thead><tr><th>Nº</th><th>Fornecedor</th><th>Produto</th><th>Qtd.</th><th class="align-right">Valor</th><th>Pedido em</th><th>Prazo de entrega</th><th>Entregue em</th><th>Situação</th><th>Pagamento</th><th>Ações</th></tr></thead><tbody>
+   <tr th:each="c:${compras}"><td th:text="${'#' + c.codigo}"></td><td><strong th:text="${c.fornecedor}"></strong></td><td th:text="${c.produto}"></td><td th:text="${c.quantidade}"></td>
+    <td class="align-right">
+     <span th:if="${c.valor_total == null}">—</span>
+     <span th:if="${c.valor_total != null}"><strong th:text="${'R$ ' + #numbers.formatDecimal(c.valor_total,1,'POINT',2,'COMMA')}"></strong><small th:text="${c.quantidade + ' × R$ ' + #numbers.formatDecimal(c.valor_unitario,1,'POINT',2,'COMMA')}"></small></span>
+    </td>
+    <td th:text="${c.data_pedido_br}"></td><td th:text="${c.prazo_br}"></td><td th:text="${c.entrega_br ?: '—'}"></td>
+    <td>
+     <span class="tag active" th:if="${c.status == 'ENTREGUE' and c.dias le 0}">Entregue no prazo</span>
+     <span class="tag inactive" th:if="${c.status == 'ENTREGUE' and c.dias gt 0}" th:text="${'Entregue com ' + c.dias + ' dia(s) de atraso'}"></span>
+     <span class="tag" th:if="${c.status == 'PENDENTE' and c.dias le 0}">Aguardando entrega</span>
+     <span class="tag inactive" th:if="${c.status == 'PENDENTE' and c.dias gt 0}" th:text="${'Atrasada há ' + c.dias + ' dia(s)'}"></span>
+     <span class="tag inactive" th:if="${c.status == 'CANCELADA'}">Cancelada</span>
+    </td>
+    <td>
+     <span th:if="${c.conta_status == null}">—</span>
+     <span th:if="${c.conta_status != null}"><strong th:text="${c.vencimento_br}"></strong><small th:text="${c.conta_status == 'PAGA' ? 'Paga' : (c.conta_status == 'CANCELADA' ? 'Cancelada' : 'A pagar')}"></small></span>
+    </td>
+    <td><div class="actions" th:if="${c.status == 'PENDENTE'}">
+     <form th:action="@{/estoque/compras/{id}/receber(id=${c.codigo})}" method="post"><input type="hidden" name="filtro" th:if="${filtro != null}" th:value="${filtro}"><input type="date" name="dataEntrega" required th:value="${hoje}" th:max="${hoje}" style="width:150px;" aria-label="Data de entrega"><button type="submit" class="btn btn-outline">Receber</button></form>
+     <form th:action="@{/estoque/compras/{id}/cancelar(id=${c.codigo})}" method="post" onsubmit="return confirm('Cancelar esta compra?')"><input type="hidden" name="filtro" th:if="${filtro != null}" th:value="${filtro}"><button type="submit" class="link-danger">Cancelar</button></form>
+    </div></td></tr>
+   <tr th:if="${#lists.isEmpty(compras)}"><td colspan="11" class="empty">Nenhuma compra registrada.</td></tr></tbody></table></div></section>
+ </th:block>
+
+</main></div></body></html>

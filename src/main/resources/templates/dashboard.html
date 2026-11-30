@@ -15,6 +15,18 @@
 
         <div th:replace="~{fragments/layout :: alertas}"></div>
 
+        <div class="alert error" th:if="${contasResumo.atrasado_qtd gt 0}">
+            <strong th:text="${contasResumo.atrasado_qtd == 1 ? '1 conta a pagar em atraso' : contasResumo.atrasado_qtd + ' contas a pagar em atraso'}"></strong>
+            somando <span th:text="${'R$ ' + #numbers.formatDecimal(contasResumo.atrasado_valor, 1, 'POINT', 2, 'COMMA')}"></span>.
+            <a class="small-link" th:href="@{/financeiro}">Ver contas →</a>
+        </div>
+
+        <div class="alert" style="background:var(--mauve);color:var(--gold-dark);" th:if="${contasResumo.vence_7_qtd gt 0}">
+            <strong th:text="${contasResumo.vence_7_qtd == 1 ? '1 conta vence' : contasResumo.vence_7_qtd + ' contas vencem'}"></strong>
+            nos próximos 7 dias, somando <span th:text="${'R$ ' + #numbers.formatDecimal(contasResumo.vence_7_valor, 1, 'POINT', 2, 'COMMA')}"></span>.
+            <a class="small-link" th:href="@{/financeiro}">Ver contas →</a>
+        </div>
+
         <!-- FILTROS DE PERÍODO -->
 
         <section class="toolbar filter-wrap">
@@ -98,6 +110,52 @@
 
         </div>
 
+        <!-- INDICADORES DE LUCRO -->
+
+        <div class="stats" style="margin-top:16px;">
+
+            <article class="stat-card">
+                <span>LUCRO BRUTO</span>
+
+                <strong th:text="${'R$ ' + #numbers.formatDecimal(margem.lucro_bruto, 1, 'POINT', 2, 'COMMA')}">
+                    R$ 0,00
+                </strong>
+
+                <small>Vendas com custo cadastrado</small>
+            </article>
+
+            <article class="stat-card">
+                <span>MARGEM DE LUCRO</span>
+
+                <strong th:text="${margem.margem_percentual != null} ? ${#numbers.formatDecimal(margem.margem_percentual, 1, 'POINT', 1, 'COMMA') + '%'} : '—'">
+                    —
+                </strong>
+
+                <small>Lucro sobre o faturamento</small>
+            </article>
+
+            <article class="stat-card">
+                <span>CUSTO DAS VENDAS</span>
+
+                <strong th:text="${'R$ ' + #numbers.formatDecimal(margem.custo_total, 1, 'POINT', 2, 'COMMA')}">
+                    R$ 0,00
+                </strong>
+
+                <small>Custo das peças vendidas</small>
+            </article>
+
+            <article class="stat-card">
+                <span>SEM CUSTO CADASTRADO</span>
+
+                <strong th:text="${'R$ ' + #numbers.formatDecimal(margem.faturamento_sem_custo, 1, 'POINT', 2, 'COMMA')}">
+                    R$ 0,00
+                </strong>
+
+                <small>Faturamento fora do cálculo do lucro</small>
+            </article>
+
+        </div>
+
         <!-- ========================================== -->
         <!-- PI: RANKING DOS PRODUTOS MAIS VENDIDOS     -->
         <!-- ========================================== -->
@@ -173,6 +231,167 @@
                     </tbody>
 
                 </table>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- CUSTO E MARGEM: PRODUTOS MAIS LUCRATIVOS   -->
+        <!-- ========================================== -->
+
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <div class="eyebrow">
+                        INTELIGÊNCIA FINANCEIRA
+                    </div>
+
+                    <h2>Top 10 produtos mais lucrativos</h2>
+                </div>
+
+            </div>
+
+            <div class="table-scroll">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Posição</th>
+                        <th>Produto</th>
+                        <th>SKU</th>
+                        <th class="align-right">Unidades</th>
+                        <th class="align-right">Faturamento</th>
+                        <th class="align-right">Custo</th>
+                        <th class="align-right">Lucro</th>
+                        <th class="align-right">Margem</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="p, posicao : ${maisLucrativos}">
+
+                        <td th:text="${posicao.count}">1</td>
+
+                        <td th:text="${p.produto}">Produto</td>
+
+                        <td th:text="${p.sku}">SKU</td>
+
+                        <td class="align-right"
+                            th:text="${p.quantidade_vendida}">0</td>
+
+                        <td class="align-right"
+                            th:text="${'R$ ' + #numbers.formatDecimal(p.faturamento, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+
+                        <td class="align-right"
+                            th:text="${'R$ ' + #numbers.formatDecimal(p.custo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+
+                        <td class="align-right value"
+                            th:text="${'R$ ' + #numbers.formatDecimal(p.lucro, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+
+                        <td class="align-right"
+                            th:text="${#numbers.formatDecimal(p.margem_percentual, 1, 'POINT', 1, 'COMMA') + '%'}">0%</td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(maisLucrativos)}">
+
+                        <td colspan="8" class="empty">
+                            Nenhuma venda com custo cadastrado neste período.
+                            Informe o custo no cadastro do produto ou receba uma compra.
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- CUSTO E MARGEM: LUCRO POR CATEGORIA        -->
+        <!-- ========================================== -->
+
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <div class="eyebrow">
+                        INTELIGÊNCIA FINANCEIRA
+                    </div>
+
+                    <h2>Lucro e margem por categoria</h2>
+                </div>
+
+            </div>
+
+            <div class="table-scroll">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th class="align-right">Unidades</th>
+                        <th class="align-right">Faturamento</th>
+                        <th class="align-right">Custo</th>
+                        <th class="align-right">Lucro</th>
+                        <th class="align-right">Margem</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="c : ${lucroCategorias}">
+
+                        <td th:text="${c.categoria}">Categoria</td>
+
+                        <td class="align-right"
+                            th:text="${c.quantidade_vendida}">0</td>
+
+                        <td class="align-right"
+                            th:text="${'R$ ' + #numbers.formatDecimal(c.faturamento, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+
+                        <td class="align-right"
+                            th:text="${'R$ ' + #numbers.formatDecimal(c.custo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+
+                        <td class="align-right value"
+                            th:text="${'R$ ' + #numbers.formatDecimal(c.lucro, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+
+                        <td class="align-right"
+                            th:text="${#numbers.formatDecimal(c.margem_percentual, 1, 'POINT', 1, 'COMMA') + '%'}">0%</td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(lucroCategorias)}">
+
+                        <td colspan="6" class="empty">
+                            Nenhuma venda com custo cadastrado neste período.
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div style="padding: 12px 20px;">
+
+                <small>
+                    O lucro considera só as peças vendidas com custo cadastrado.
+                    Vendas antigas, ou de produtos sem custo, aparecem no cartão
+                    “Sem custo cadastrado” e ficam fora desta conta.
+                </small>
 
             </div>
 

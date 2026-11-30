@@ -1,4 +1,4 @@
-package br.com.joalheria.Config;
+package br.com.joalheria.Pck_Config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

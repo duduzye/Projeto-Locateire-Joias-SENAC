@@ -1,9 +1,11 @@
 package br.com.joalheria.Pck_Persistencia;
 
+import br.com.joalheria.Pck_Model.CompraForm;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.List;
@@ -126,6 +128,47 @@ public class EstoquePersistencia {
                 quantidade,
                 limpar(obs)
         );
+    }
+
+    // COMPRAS AOS FORNECEDORES (prazo, entrega, valor e conta a pagar)
+
+    // fornecedor null = histórico de todos os fornecedores
+    public List<Map<String, Object>> compras(Integer fornecedor) {
+        return jdbc.queryForList("CALL PROC_SEL_COMPRA(?)", fornecedor);
+    }
+
+    // Grava a compra e cria a conta a pagar dela; precisa ser atômico.
+    @Transactional
+    public void inserirCompra(CompraForm c, int usuario) {
+        jdbc.update(
+                "CALL PROC_INS_COMPRA(?,?,?,?,?,?,?,?,?)",
+                c.fornecedor,
+                c.produto,
+                usuario,
+                c.quantidade,
+                Date.valueOf(c.dataPedido),
+                Date.valueOf(c.prazoEntrega),
+                limpar(c.observacao),
+                c.valorUnitario,
+                Date.valueOf(c.vencimento)
+        );
+    }
+
+    // Marca como entregue, lança a entrada no estoque e atualiza o custo do produto.
+    @Transactional
+    public void receberCompra(int id, int usuario, LocalDate dataEntrega) {
+        jdbc.update(
+                "CALL PROC_RECEBER_COMPRA(?,?,?)",
+                id,
+                usuario,
+                Date.valueOf(dataEntrega)
+        );
+    }
+
+    // Cancela a compra e a conta a pagar dela; precisa ser atômico.
+    @Transactional
+    public void cancelarCompra(int id, int usuario) {
+        jdbc.update("CALL PROC_CANCELAR_COMPRA(?,?)", id, usuario);
     }
 
     // METODO AUXILIAR

@@ -12,23 +12,12 @@
 
     <nav class="side-menu" aria-label="Menu principal">
         <a th:classappend="${ativo=='dashboard'}?'selected'" th:href="@{/dashboard}"><span>◫</span> Visão geral</a>
-
-        <!-- ABA SANFONADA: CADASTROS (incluindo Vendas aqui dentro) -->
-        <div class="menu-dropdown" th:classappend="${ativo=='produtos' or ativo=='clientes' or ativo=='estoque' or ativo=='fornecedores' or ativo=='vendas'} ? 'open'">
-            <button type="button" class="dropdown-btn" onclick="this.parentElement.classList.toggle('open')">
-                <span class="icon">!</span>
-                <span class="text">Cadastros</span>
-                <span class="arrow">▾</span>
-            </button>
-            <div class="submenu-items">
-                <a th:classappend="${ativo=='produtos'}?'selected'" th:href="@{/produtos}"><span>◇</span> Produtos</a>
-                <a th:classappend="${ativo=='clientes'}?'selected'" th:href="@{/clientes}"><span>♧</span> Clientes</a>
-                <a th:classappend="${ativo=='estoque'}?'selected'" th:href="@{/estoque}"><span>▣</span> Estoque</a>
-                <a th:classappend="${ativo=='fornecedores'}?'selected'" th:href="@{/fornecedores}"><span>❖</span> Fornecedores</a>
-                <a th:classappend="${ativo=='vendas'}?'selected'" th:href="@{/vendas}"><span>▤</span> Vendas</a>
-            </div>
-        </div>
-
+        <a th:classappend="${ativo=='produtos'}?'selected'" th:href="@{/produtos}"><span>◇</span> Produtos</a>
+        <a th:classappend="${ativo=='clientes'}?'selected'" th:href="@{/clientes}"><span>♧</span> Clientes</a>
+        <a th:classappend="${ativo=='estoque'}?'selected'" th:href="@{/estoque}"><span>▣</span> Estoque</a>
+        <a th:classappend="${ativo=='fornecedores'}?'selected'" th:href="@{/fornecedores}"><span>❖</span> Fornecedores</a>
+        <a th:classappend="${ativo=='vendas'}?'selected'" th:href="@{/vendas}"><span>▤</span> Vendas</a>
+        <a th:classappend="${ativo=='financeiro'}?'selected'" th:href="@{/financeiro}"><span>◎</span> Financeiro</a>
     </nav>
 
     <div class="sidebar-bottom">
