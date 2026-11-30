@@ -1,4 +1,4 @@
-package br.com.joalheria.Service;
+package br.com.joalheria.Pck_Service;
 
 import br.com.joalheria.Pck_Model.ItemPedido;
 import br.com.joalheria.Pck_Persistencia.UsuarioPersistencia;

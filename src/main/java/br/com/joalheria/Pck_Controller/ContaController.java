@@ -2,7 +2,7 @@ package br.com.joalheria.Pck_Controller;
 
 import br.com.joalheria.Pck_Model.ContaForm;
 import br.com.joalheria.Pck_Persistencia.UsuarioPersistencia;
-import br.com.joalheria.Service.Mensagens;
+import br.com.joalheria.Pck_Service.Mensagens;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;

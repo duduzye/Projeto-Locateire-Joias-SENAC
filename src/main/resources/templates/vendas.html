@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Vendas')}"></head><body>
 <div class="app"><aside th:replace="~{fragments/layout :: menu('vendas')}"></aside><main class="content">
- <header th:replace="~{fragments/layout :: topo('Vendas','Confira os pedidos realizados e suas notas acadêmicas.')}"></header>
+ <header th:replace="~{fragments/layout :: topo('Vendas','Confira os pedidos realizados e suas notas fiscais.')}"></header>
  <div th:replace="~{fragments/layout :: alertas}"></div>
  <section class="panel"><div class="panel-head"><div><div class="eyebrow">PEDIDOS DA LOJA</div><h2>Histórico de vendas</h2></div><a class="btn btn-primary" th:href="@{/vendas/nova}">+ Registrar venda</a></div>
  <div class="table-scroll"><table><thead><tr><th>Venda</th><th>Data e hora</th><th>Cliente</th><th>Responsável</th><th class="align-right">Total</th><th>Nota</th></tr></thead><tbody>

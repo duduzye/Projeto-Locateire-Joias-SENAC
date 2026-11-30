@@ -2,7 +2,7 @@ package br.com.joalheria.Pck_Controller;
 
 import br.com.joalheria.Pck_Model.ProdutoForm;
 import br.com.joalheria.Pck_Persistencia.ProdutoPersistencia;
-import br.com.joalheria.Service.Mensagens;
+import br.com.joalheria.Pck_Service.Mensagens;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,7 +26,7 @@ public class ProdutoController {
     @GetMapping("/{id}/editar") public String editar(@PathVariable int id,Model model){
         Map<String,Object> p=repo.produto(id);if(p==null)return "redirect:/produtos";
         ProdutoForm f=new ProdutoForm();f.sku=(String)p.get("sku");f.nome=(String)p.get("nome");f.descricao=(String)p.get("descricao");
-        f.preco=(BigDecimal)p.get("preco");f.tamanho=(String)p.get("tamanho");f.peso=(BigDecimal)p.get("peso");
+        f.preco=(BigDecimal)p.get("preco");f.tamanho=(String)p.get("tamanho");f.peso=(BigDecimal)p.get("peso");f.custo=(BigDecimal)p.get("custo");
         f.categoria=(Integer)p.get("categoria");f.material=(Integer)p.get("material");f.pedra=(Integer)p.get("pedra");
         f.ativo=p.get("ativo") instanceof Boolean b ? b : ((Number)p.get("ativo")).intValue()==1;
         model.addAttribute("produtoForm",f);model.addAttribute("editando",id);opcoes(model);return "produto-form";

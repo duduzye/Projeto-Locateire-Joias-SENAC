@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Financeiro')}"></head><body>
+<div class="app"><aside th:replace="~{fragments/layout :: menu('financeiro')}"></aside><main class="content">
+  <header th:replace="~{fragments/layout :: topo('Financeiro','Contas a pagar aos fornecedores e fluxo de caixa dos próximos 30 dias.')}"></header>
+  <div th:replace="~{fragments/layout :: alertas}"></div>
+
+  <div class="alert error" th:if="${resumo.atrasado_qtd gt 0}">
+    <strong th:text="${resumo.atrasado_qtd == 1 ? '1 conta em atraso' : resumo.atrasado_qtd + ' contas em atraso'}"></strong>
+    somando <span th:text="${'R$ ' + #numbers.formatDecimal(resumo.atrasado_valor,1,'POINT',2,'COMMA')}"></span>. Confira os vencimentos na lista abaixo.
+  </div>
+  <div class="alert" style="background:var(--cream-soft);color:var(--plum-deep);" th:if="${resumo.vence_7_qtd gt 0}">
+    <strong th:text="${resumo.vence_7_qtd == 1 ? '1 conta vence' : resumo.vence_7_qtd + ' contas vencem'}"></strong>
+    nos próximos 7 dias, somando <span th:text="${'R$ ' + #numbers.formatDecimal(resumo.vence_7_valor,1,'POINT',2,'COMMA')}"></span>.
+  </div>
+
+  <div class="stats">
+    <article class="stat-card"><span>A PAGAR (PRÓXIMOS 30 DIAS)</span><strong th:text="${'R$ ' + #numbers.formatDecimal(resumo.a_pagar_30,1,'POINT',2,'COMMA')}">R$ 0,00</strong><small>Contas em aberto a vencer</small></article>
+    <article class="stat-card"><span>VENCEM EM 7 DIAS</span><strong th:text="${'R$ ' + #numbers.formatDecimal(resumo.vence_7_valor,1,'POINT',2,'COMMA')}">R$ 0,00</strong><small th:text="${resumo.vence_7_qtd == 1 ? '1 conta' : resumo.vence_7_qtd + ' contas'}">0 contas</small></article>
+    <article class="stat-card"><span>EM ATRASO</span><strong th:text="${'R$ ' + #numbers.formatDecimal(resumo.atrasado_valor,1,'POINT',2,'COMMA')}">R$ 0,00</strong><small th:text="${resumo.atrasado_qtd == 1 ? '1 conta' : resumo.atrasado_qtd + ' contas'}">0 contas</small></article>
+    <article class="stat-card"><span>PAGO NESTE MÊS</span><strong th:text="${'R$ ' + #numbers.formatDecimal(resumo.pago_mes,1,'POINT',2,'COMMA')}">R$ 0,00</strong><small>Contas baixadas no mês</small></article>
+  </div>
+
+  <section class="panel"><div class="panel-head"><div><div class="eyebrow">FLUXO DE CAIXA</div><h2>Quanto sai nos próximos 30 dias</h2></div></div>
+    <div class="table-scroll"><table><thead><tr><th>Período</th><th class="align-right">Contas</th><th class="align-right">A pagar</th><th class="align-right">Acumulado</th></tr></thead><tbody>
+    <tr th:each="s:${semanas}"><td th:text="${s.periodo}"></td><td class="align-right" th:text="${s.qtd}"></td><td class="align-right value" th:text="${'R$ ' + #numbers.formatDecimal(s.total,1,'POINT',2,'COMMA')}"></td><td class="align-right" th:text="${'R$ ' + #numbers.formatDecimal(s.acumulado,1,'POINT',2,'COMMA')}"></td></tr>
+    </tbody></table></div>
+    <p class="hint" style="padding:0 28px 18px;">Considera as contas em aberto com vencimento de hoje até 30 dias. As atrasadas aparecem no cartão “Em atraso”.</p></section>
+
+  <section class="panel"><div class="panel-head"><div><div class="eyebrow">FORNECEDORES</div><h2>Contas a pagar</h2></div>
+    <a class="link-arrow" th:href="${todas} ? @{/financeiro} : @{/financeiro(todas=true)}" th:text="${todas} ? 'Ver só as abertas' : 'Ver todas, inclusive pagas'"></a></div>
+    <div class="table-scroll"><table><thead><tr><th>Vencimento</th><th>Descrição</th><th>Fornecedor</th><th class="align-right">Valor</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+    <tr th:each="c:${contas}"><td th:text="${c.vencimento_br}"></td><td><strong th:text="${c.descricao}"></strong></td><td th:text="${c.fornecedor}"></td><td class="align-right value" th:text="${'R$ ' + #numbers.formatDecimal(c.valor,1,'POINT',2,'COMMA')}"></td>
+      <td>
+        <span class="tag inactive" th:if="${c.status == 'ABERTA' and c.dias_atraso gt 0}" th:text="${'Atrasada há ' + c.dias_atraso + ' dia(s)'}"></span>
+        <span class="tag" th:if="${c.status == 'ABERTA' and c.dias_atraso == 0}">Vence hoje</span>
+        <span class="tag" th:if="${c.status == 'ABERTA' and c.dias_atraso lt 0}" th:text="${'Vence em ' + (-c.dias_atraso) + ' dia(s)'}"></span>
+        <span class="tag active" th:if="${c.status == 'PAGA'}" th:text="${'Paga em ' + c.pagamento_br}"></span>
+        <span class="tag inactive" th:if="${c.status == 'CANCELADA'}">Cancelada</span>
+      </td>
+      <td><div class="actions" th:if="${c.status == 'ABERTA'}">
+        <form th:action="@{/financeiro/{id}/pagar(id=${c.codigo})}" method="post"><input type="hidden" name="todas" value="true" th:if="${todas}"><input type="date" name="dataPagamento" required th:value="${hoje}" th:max="${hoje}" style="width:150px;" aria-label="Data do pagamento"><button type="submit" class="btn btn-outline">Pagar</button></form>
+      </div></td></tr>
+    <tr th:if="${#lists.isEmpty(contas)}"><td colspan="6" class="empty">Nenhuma conta a pagar. As contas nascem quando você registra uma compra.</td></tr></tbody></table></div></section>
+</main></div></body></html>

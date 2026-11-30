@@ -1,4 +1,4 @@
-package br.com.joalheria.Service;
+package br.com.joalheria.Pck_Service;
 
 public final class Mensagens {
     private Mensagens() { }
@@ -12,6 +12,10 @@ public final class Mensagens {
         if (m.contains("estoque insuficiente")) return "Estoque insuficiente para concluir a operação.";
         if (m.contains("fornecedor obrigatorio")) return "Selecione o fornecedor para registrar uma entrada.";
         if (m.contains("fornecedor inexistente")) return "Fornecedor não encontrado ou inativo.";
+        if (m.contains("prazo de entrega")) return "O prazo de entrega não pode ser anterior à data do pedido.";
+        if (m.contains("data de entrega")) return "A data de entrega deve estar entre a data do pedido e hoje.";
+        if (m.contains("compra ja recebida")) return "Esta compra já foi recebida ou cancelada.";
+        if (m.contains("compra nao encontrada")) return "Compra não encontrada.";
         if (m.contains("produto inexistente") || m.contains("inativo")) return "Produto não encontrado ou inativo.";
         if (m.contains("senha atual")) return "A senha atual está incorreta.";
         if (m.contains("data truncation") || m.contains("out of range") || m.contains("check constraint")) return "Revise os valores informados.";

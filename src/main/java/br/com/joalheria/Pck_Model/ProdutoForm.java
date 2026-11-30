@@ -8,6 +8,7 @@ public class ProdutoForm {
     @NotBlank @Size(max=100) public String nome;
     @Size(max=255) public String descricao;
     @NotNull @DecimalMin(value="0.01") public BigDecimal preco;
+    @DecimalMin(value="0.01", message="O custo deve ser maior que zero.") public BigDecimal custo;
     @Size(max=20) public String tamanho;
     @DecimalMin(value="0.01") public BigDecimal peso;
     @NotNull public Integer categoria;
@@ -22,6 +23,8 @@ public class ProdutoForm {
     public void setDescricao(String value){descricao=value;}
     public BigDecimal getPreco(){return preco;}
     public void setPreco(BigDecimal value){preco=value;}
+    public BigDecimal getCusto(){return custo;}
+    public void setCusto(BigDecimal value){custo=value;}
     public String getTamanho(){return tamanho;}
     public void setTamanho(String value){tamanho=value;}
     public BigDecimal getPeso(){return peso;}
